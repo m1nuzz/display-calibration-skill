@@ -112,3 +112,11 @@ try:
     Win32DdcBackend = _RealWin32  # type: ignore[misc,assignment]
 except Exception:  # pragma: no cover
     pass
+
+
+try:
+    from dcal.ddc.controlmymonitor import ControlMyMonitorBackend as _RealCmm
+
+    ControlMyMonitorBackend = _RealCmm  # type: ignore[misc,assignment]
+except Exception:  # pragma: no cover
+    pass
