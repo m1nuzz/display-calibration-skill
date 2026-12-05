@@ -104,3 +104,11 @@ class ControlMyMonitorBackend:
 
     def write_vcp(self, monitor_id: str, code: int, value: int) -> bool:
         raise NotImplementedError("UNVERIFIED")
+
+
+try:
+    from dcal.ddc.win32 import Win32DdcBackend as _RealWin32
+
+    Win32DdcBackend = _RealWin32  # type: ignore[misc,assignment]
+except Exception:  # pragma: no cover
+    pass
