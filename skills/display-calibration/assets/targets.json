@@ -1,0 +1,26 @@
+{
+  "srgb_d65_2.2": {
+    "white_point": "D65",
+    "gamma": 2.2,
+    "luminance_cd_m2": 120.0,
+    "description": "sRGB-ish: D65 white point, 2.2 gamma, 120 cd/m2"
+  },
+  "srgb_d65_srgb": {
+    "white_point": "D65",
+    "gamma": "sRGB",
+    "luminance_cd_m2": 120.0,
+    "description": "sRGB transfer function, D65, 120 cd/m2"
+  },
+  "bt1886": {
+    "white_point": "D65",
+    "gamma": "BT.1886",
+    "luminance_cd_m2": 120.0,
+    "description": "BT.1886 EOTF, D65, 120 cd/m2"
+  },
+  "dim_room": {
+    "white_point": "D65",
+    "gamma": 2.2,
+    "luminance_cd_m2": 80.0,
+    "description": "Dim room variant: 80 cd/m2"
+  }
+}
