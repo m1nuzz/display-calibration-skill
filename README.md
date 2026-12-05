@@ -8,9 +8,11 @@ Platform: **Windows 10/11 first**. Python 3.11+.
 
 ## Status
 
-Milestones M1 (skeleton) and M2 (simulator) are implemented. Real-hardware paths
-(ArgyllCMS, DDC/CI, camera capture) are **not yet tested on hardware** and are labelled
-as such throughout. See the "What this cannot do" section.
+M1–M7 implemented. Real-hardware paths partially verified:
+- **Win32 DDC/CI** verified on BenQ XL2546K (VCP read + full 61-code backup).
+- ArgyllCMS, camera capture, LUT apply (dispwin), PatternWindow remain UNVERIFIED.
+
+See "What this cannot do".
 
 ## Sensor tiers
 
@@ -29,11 +31,16 @@ claimed when a reference-grade instrument (Tier 2) produced it.
 
 ## What this cannot do (yet)
 
-- No hardware has been exercised. ArgyllCMS, DDC/CI writes, and camera capture are
-  implemented against documented APIs but are UNVERIFIED on real devices.
+- ArgyllCMS, camera capture, LUT apply (dispwin), PatternWindow UNVERIFIED on real hardware.
 - v1 is SDR-only: refuses to run if HDR is on.
 - Laptop panels usually have no DDC/CI: software-only (LUT) mode.
 - No absolute accuracy claims for camera-only (Tier 0) runs.
+
+## ArgyllCMS (Tier 2) install
+
+1. Download from https://argyllcms.com/downloadwin.html
+2. Install and add `bin` to PATH.
+3. Verify: `dcal argyll-detect` should list exe paths.
 
 ## Installation
 
