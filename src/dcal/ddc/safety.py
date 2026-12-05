@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import time
 from contextlib import contextmanager
 from pathlib import Path
@@ -37,15 +38,49 @@ def check_write_allowed(code: int) -> None:
         raise SafetyError(f"VCP 0x{code:02X} not in whitelist")
 
 
+def parse_vcp_codes(capabilities: str) -> list[int]:
+    """Extract top-level VCP codes from a capabilities string."""
+    m = re.search(r"vcp\s*\((.*)\)", capabilities, re.IGNORECASE | re.DOTALL)
+    if not m:
+        return []
+    inner = m.group(1)
+    # Remove parenthesized value lists to get only top-level codes.
+    inner = re.sub(r"\([^)]*\)", " ", inner)
+    codes = []
+    for tok in inner.split():
+        tok = tok.strip()
+        if re.fullmatch(r"[0-9A-Fa-f]{2}", tok):
+            codes.append(int(tok, 16))
+    # de-dup preserving order
+    seen: set[int] = set()
+    out: list[int] = []
+    for c in codes:
+        if c not in seen:
+            seen.add(c)
+            out.append(c)
+    return out
+
+
 def dump_backup(backend: Any, monitor_id: str, path: str | Path) -> dict[str, Any]:
-    """Read all whitelist VCP codes and save to JSON."""
+    """Read all supported VCP codes (full dump) and save to JSON.
+
+    Reads every VCP code reported in the monitor's capabilities string.
+    Restore applies only whitelisted codes (see restore).
+    """
+    codes: list[int] = []
+    try:
+        codes = parse_vcp_codes(backend.capabilities(monitor_id))
+    except Exception:
+        codes = []
+    if not codes:
+        codes = sorted(VCP_WHITELIST)
     data: dict[str, Any] = {"monitor_id": monitor_id, "values": {}}
-    for code in VCP_WHITELIST:
+    for code in codes:
         try:
             cur, mx = backend.read_vcp(monitor_id, code)
             data["values"][f"0x{code:02X}"] = {"current": cur, "max": mx}
         except Exception:
-            # Not supported by this monitor; skip.
+            # Not readable on this monitor; skip.
             pass
     Path(path).write_text(json.dumps(data, indent=2), encoding="utf-8")
     return data
@@ -68,6 +103,8 @@ def auto_restore(backend: Any, monitor_id: str, backup_path: str | Path | None =
         if backup is not None:
             for code_str, info in backup.get("values", {}).items():
                 code = int(code_str, 16)
+                if code not in VCP_WHITELIST:
+                    continue
                 try:
                     backend.write_vcp(monitor_id, code, int(info["current"]))
                 except Exception:
@@ -92,7 +129,6 @@ def write_with_retry(
             ok = backend.write_vcp(monitor_id, code, value)
             last = bool(ok)
             if ok:
-                # read back verify
                 cur, _ = backend.read_vcp(monitor_id, code)
                 if cur == value:
                     time.sleep(rate_limit)
