@@ -9,22 +9,28 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
+from dcal.ddc.vcp_names import VCP_NAMES as _VCP_NAMES
+
 # Whitelist of VCP codes the agent may write.
 VCP_WHITELIST: set[int] = {0x10, 0x12, 0x14, 0x16, 0x18, 0x1A, 0x6C, 0x6E, 0x70}
 # Hard-coded blocklist, not overridable.
 VCP_BLOCKLIST: set[int] = {0x04, 0x08, 0x60, 0xD6}
 
-VCP_NAMES: dict[int, str] = {
-    0x10: "luminance",
-    0x12: "contrast",
-    0x14: "colour_preset",
-    0x16: "red_gain",
-    0x18: "green_gain",
-    0x1A: "blue_gain",
-    0x6C: "red_black_level",
-    0x6E: "green_black_level",
-    0x70: "blue_black_level",
-}
+# Preferred (human-friendly) names for whitelisted codes override generic spec names.
+VCP_NAMES: dict[int, str] = dict(_VCP_NAMES)
+VCP_NAMES.update(
+    {
+        0x10: "Luminance (Brightness)",
+        0x12: "Contrast",
+        0x14: "Colour Preset",
+        0x16: "Red Gain",
+        0x18: "Green Gain",
+        0x1A: "Blue Gain",
+        0x6C: "Red Black Level",
+        0x6E: "Green Black Level",
+        0x70: "Blue Black Level",
+    }
+)
 
 
 class SafetyError(Exception):
@@ -78,7 +84,11 @@ def dump_backup(backend: Any, monitor_id: str, path: str | Path) -> dict[str, An
     for code in codes:
         try:
             cur, mx = backend.read_vcp(monitor_id, code)
-            data["values"][f"0x{code:02X}"] = {"current": cur, "max": mx}
+            data["values"][f"0x{code:02X}"] = {
+                "name": VCP_NAMES.get(code, f"VCP 0x{code:02X}"),
+                "current": cur,
+                "max": mx,
+            }
         except Exception:
             # Not readable on this monitor; skip.
             pass
