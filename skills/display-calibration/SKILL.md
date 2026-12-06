@@ -2,7 +2,7 @@
 name: display-calibration
 description: "Calibrate a monitor in a closed loop: show test patches, measure with a colorimeter/camera, adjust monitor settings and/or GPU LUT, repeat until target met, then verify and report. Use when the user asks to calibrate a display/monitor, measure delta E / white balance / gamma, build an ICC profile, control DDC/CI, or run a colorimeter. Windows 10/11 first."
 license: MIT
-compatibility: Requires Python 3.11+, Windows 10/11 for hardware paths. ArgyllCMS and a colorimeter optional (Tier 2); camera optional (Tier 0/1). Simulator runs on any OS.
+compatibility: Requires Python 3.11+, Windows 10/11 for hardware paths. ArgyllCMS + colorimeter optional (Tier 2); ControlMyMonitor optional (DDC/CI alternative); camera optional (Tier 0/1). Simulator runs on any OS.
 metadata:
   author: display-calibration-skill
   version: "0.1.0"
@@ -59,6 +59,10 @@ control monitor settings over DDC/CI, or run a colorimeter.
 ```bash
 pip install -e .   # or uv sync
 ```
+
+Optional external tools:
+- ArgyllCMS (Tier 2): install from https://argyllcms.com/downloadwin.html and add `bin` to PATH.
+- ControlMyMonitor (DDC/CI): download from https://www.nirsoft.net/utils/control_my_monitor.html and place `ControlMyMonitor.exe` on PATH.
 
 Scripts are thin CLIs under `skills/display-calibration/scripts/` and the `dcal` entry
 point. Run `dcal --help` for commands. Scripts print JSON on stdout and use deterministic
