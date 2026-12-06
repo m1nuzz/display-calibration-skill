@@ -77,5 +77,3 @@ mypy src
 ## License
 
 MIT. ArgyllCMS (AGPL) is called as an external executable and is NOT vendored.
-EOF
-echo done
