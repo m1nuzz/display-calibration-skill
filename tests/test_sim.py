@@ -139,6 +139,17 @@ class _CountingSensor:
         return SensorReading(rgb=[0.5, 0.5, 0.5], sigma=self.sigma, n_samples=4, tier=0)
 
 
+def test_optimizer_waits_for_ddc_lag_before_measuring():
+    display = _bad_display(ddc_lag_s=0.05)
+    sensor = VirtualSensor(display, VirtualSensorConfig(noise_sigma=0.002, n_samples=8, seed=1))
+    cfg = OptimizerConfig(max_iter=80, seed=1, target_threshold=0.05, settle_s=0.0)
+    result = calibrate(display, sensor, cfg)
+
+    assert result.converged, result.final_objective
+    assert display._pending is None
+    assert display.brightness != 70.0
+
+
 def test_noise_aware_measurement_repeats_until_confident():
     quiet = _CountingSensor(sigma=0.001)
     cfg = OptimizerConfig(sigma_target=0.01, max_measure_repeats=3)

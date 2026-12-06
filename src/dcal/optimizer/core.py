@@ -85,12 +85,21 @@ def measure_until_confident(
 
 
 def _settle(display: Any, cfg: OptimizerConfig) -> None:
-    if cfg.settle_s <= 0:
+    """Wait long enough for the write to reach the panel, then settle.
+
+    The configured settle time alone is not enough when the display reports a
+    DDC latency: measuring before that latency elapses reads the previous
+    setting and can make a stale candidate look good.
+    """
+    config = getattr(display, "config", None)
+    lag = float(getattr(config, "ddc_lag_s", 0.0) or 0.0)
+    wait = max(cfg.settle_s, lag)
+    if wait <= 0:
         return
     if hasattr(display, "advance"):
-        display.advance(cfg.settle_s)
+        display.advance(wait)
     else:
-        time.sleep(cfg.settle_s)
+        time.sleep(wait)
 
 
 def _reading_xyz(reading: SensorReading) -> list[float]:
