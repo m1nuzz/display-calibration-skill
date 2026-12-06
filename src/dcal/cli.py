@@ -22,6 +22,14 @@ def _cmd_argyll_detect(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_hdr_check(args: argparse.Namespace) -> int:
+    from dcal.hdr import get_display_color_space, is_hdr_enabled
+
+    payload = {"color_space": get_display_color_space(), "hdr_enabled": is_hdr_enabled()}
+    print(json.dumps(payload, indent=2))
+    return 0 if not is_hdr_enabled() else 1
+
+
 def _cmd_verify_sim(args: argparse.Namespace) -> int:
     from dcal.sim.display import DisplayConfig, VirtualDisplay
     from dcal.sim.sensor import VirtualSensor, VirtualSensorConfig
@@ -48,6 +56,9 @@ def main(argv: list[str] | None = None) -> int:
 
     p_ad = sub.add_parser("argyll-detect", help="Detect ArgyllCMS tools")
     p_ad.set_defaults(func=_cmd_argyll_detect)
+
+    p_hc = sub.add_parser("hdr-check", help="Detect HDR (v1 is SDR-only)")
+    p_hc.set_defaults(func=_cmd_hdr_check)
 
     p_vs = sub.add_parser("verify-sim", help="Run verification on simulator")
     p_vs.add_argument("--seed", type=int, default=0)

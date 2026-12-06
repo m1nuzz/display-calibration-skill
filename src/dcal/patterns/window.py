@@ -1,11 +1,40 @@
 """Fullscreen borderless pattern window (M5). Uses tkinter (stdlib).
 
-UNVERIFIED on multi-monitor/HDR setups. v1 is SDR-only.
+Multi-monitor is best-effort; v1 is SDR-only.
 """
 
 from __future__ import annotations
 
+import ctypes
+import sys
 import tkinter as tk
+from ctypes import wintypes
+from typing import Any
+
+
+def _monitor_rects() -> list[tuple[int, int, int, int]]:
+    if sys.platform != "win32":
+        return []
+    rects: list[tuple[int, int, int, int]] = []
+    try:
+        user32 = ctypes.windll.user32
+        MONITORENUMPROC = ctypes.WINFUNCTYPE(
+            wintypes.BOOL,
+            wintypes.HMONITOR,
+            wintypes.HDC,
+            ctypes.POINTER(wintypes.RECT),
+            wintypes.LPARAM,
+        )
+
+        def cb(hmon: Any, hdc: Any, lprect: Any, lparam: Any) -> bool:
+            r = lprect.contents
+            rects.append((int(r.left), int(r.top), int(r.right - r.left), int(r.bottom - r.top)))
+            return True
+
+        user32.EnumDisplayMonitors(None, None, MONITORENUMPROC(cb), 0)
+    except Exception:
+        return []
+    return rects
 
 
 class PatternWindow:
@@ -21,11 +50,16 @@ class PatternWindow:
     def open(self) -> None:
         self.root = tk.Tk()
         self.root.overrideredirect(True)
-        # Move to chosen display: use virtual screen offset (best-effort).
-        self.root.attributes("-fullscreen", True)
         self.root.configure(bg=self.surround)
         self.canvas = tk.Canvas(self.root, bg=self.surround, highlightthickness=0)
         self.canvas.pack(fill="both", expand=True)
+
+        rects = _monitor_rects()
+        if rects and 0 <= self.display_index < len(rects):
+            x, y, w, h = rects[self.display_index]
+            self.root.geometry(f"{w}x{h}+{x}+{y}")
+        else:
+            self.root.attributes("-fullscreen", True)
         self.root.update()
 
     def show_color(self, rgb: tuple[int, int, int]) -> None:
