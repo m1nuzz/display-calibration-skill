@@ -2,7 +2,7 @@
 
 Backends (ship folder-watch first + best of others):
 - (c) Native camera app + transfer to watched folder (robust) — implemented.
-- (a) Phone-as-webcam on Windows (compressed/auto-adjusted; check locks).
+- (a) Phone-as-webcam on Windows (compressed/auto-adjusted; check locks) — implemented via `WebcamBackend` (OpenCV), recommended app: Camo over USB.
 - (b) Local HTTPS page on PC opened on phone (iOS Safari constraint support varies).
 - (d) USB-tethered camera (high quality fallback).
 
