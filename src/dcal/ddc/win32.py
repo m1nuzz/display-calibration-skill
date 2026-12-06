@@ -22,13 +22,19 @@ class Win32DdcBackend:
 
         if sys.platform != "win32":
             raise RuntimeError("Windows only")
-        self._user32 = ctypes.windll.user32
-        self._dxva2 = ctypes.windll.dxva2
-        self._monitors: list[dict[str, object]] = []
+        windll = getattr(ctypes, "windll", None)
+        if windll is None:
+            raise RuntimeError("Windows only")
+        self._user32 = windll.user32
+        self._dxva2 = windll.dxva2
+        self._monitors: list[dict[str, Any]] = []
         self._enum()
 
     def _enum(self) -> None:
-        MONITORENUMPROC = ctypes.WINFUNCTYPE(
+        winfunctype = getattr(ctypes, "WINFUNCTYPE", None)
+        if winfunctype is None:
+            raise RuntimeError("Windows only")
+        MONITORENUMPROC = winfunctype(
             wintypes.BOOL,
             wintypes.HMONITOR,
             wintypes.HDC,
@@ -60,12 +66,6 @@ class Win32DdcBackend:
 
     def list_monitors(self) -> list[MonitorInfo]:
         return [MonitorInfo(str(m["id"]), str(m["name"])) for m in self._monitors]
-
-    def _find(self, monitor_id: str) -> int:
-        for m in self._monitors:
-            if str(m["id"]) == monitor_id:
-                return self._monitors.index(m)
-        raise KeyError(monitor_id)
 
     def _handle(self, monitor_id: str) -> int:
         for m in self._monitors:
