@@ -20,7 +20,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -e ".[dev,camera]"
-          pip install "git+https://github.com/agentskills/agentskills.git#subdirectory=skills-ref"
+          pip install "skills-ref>=0.1,<0.2"
       - name: Lint
         run: ruff check .
       - name: Type check
