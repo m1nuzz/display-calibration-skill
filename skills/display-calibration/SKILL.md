@@ -33,8 +33,10 @@ control monitor settings over DDC/CI, or run a colorimeter.
   0x16/0x18/0x1A RGB gain, 0x6C/0x6E/0x70 RGB black level.
 - Hard-coded blocklist (not overridable): 0x04/0x08 factory resets, 0x60 input source,
   0xD6 power.
-- Dump all readable VCP values to a backup JSON before the first write. Auto-restore on
-  exception, Ctrl+C, or loop divergence. Provide `restore` as a standalone command.
+- Dump all readable VCP values to a backup JSON before the first write. On
+  exception or Ctrl+C, restore only whitelisted codes with the `auto_restore`
+  context manager. A standalone `dcal restore` command is not implemented yet;
+  call the restore helper from a script until it is.
 - Read monitor capabilities string first; only use features the monitor reports.
 - Laptop panels usually have no DDC/CI -> software-only (LUT) mode.
 
@@ -65,8 +67,8 @@ Optional external tools:
 - ControlMyMonitor (DDC/CI): download from https://www.nirsoft.net/utils/control_my_monitor.html and place `ControlMyMonitor.exe` on PATH.
 
 Scripts are thin CLIs under `skills/display-calibration/scripts/` and the `dcal` entry
-point. Run `dcal --help` for commands. Scripts print JSON on stdout and use deterministic
-exit codes; they do not prompt unless `--interactive`.
+point. Run `dcal --help` for commands. The bundled scripts print JSON on stdout,
+never prompt, and return 0 on success and non-zero on failure.
 
 ## Toolkit commands
 
