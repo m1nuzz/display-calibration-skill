@@ -7,3 +7,8 @@ __pycache__/
 
 # Monitor backups (user-specific)
 monitor_backup*.json
+
+# Runtime artifacts and local agent state
+captures/
+reports/
+.opencode/
