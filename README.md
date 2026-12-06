@@ -10,7 +10,10 @@ Platform: **Windows 10/11 first**. Python 3.11+.
 
 M1–M7 implemented. Real-hardware paths partially verified:
 - **Win32 DDC/CI** verified on BenQ XL2546K (VCP read + full 61-code backup).
-- ArgyllCMS, camera capture, LUT apply (dispwin), PatternWindow remain UNVERIFIED.
+- **ArgyllCMS 3.5.0** installed; `dcal argyll-detect` OK.
+- **LUT apply (dispwin)** verified with `ref/linear.cal` (exit 0).
+- **ControlMyMonitor** installed; backend reads VCP (0x10=100).
+- Camera capture, PatternWindow, HDR detection remain UNVERIFIED/unimplemented.
 
 See "What this cannot do".
 
