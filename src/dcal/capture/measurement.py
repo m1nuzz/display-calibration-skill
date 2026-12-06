@@ -35,7 +35,7 @@ class CameraMeasurement:
         img = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
         return img.astype(np.float32) / 255.0
 
-    def average_frames(self, paths: list[str]) -> np.ndarray:
+    def average_frames(self, paths: list[str]) -> Any:
         frames = [self.load_image(p) for p in paths]
         if not frames:
             raise ValueError("no frames")
@@ -53,7 +53,7 @@ class CameraMeasurement:
         ff = np.where(ff <= 1e-6, 1.0, ff)
         return frame / ff
 
-    def measure_roi(self, frame: np.ndarray, roi: tuple[int, int, int, int]) -> np.ndarray:
+    def measure_roi(self, frame: np.ndarray, roi: tuple[int, int, int, int]) -> Any:
         x, y, w, h = roi
         patch = frame[y : y + h, x : x + w]
         return patch.reshape(-1, 3).mean(axis=0)

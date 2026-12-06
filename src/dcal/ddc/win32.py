@@ -25,8 +25,8 @@ class Win32DdcBackend:
         windll = getattr(ctypes, "windll", None)
         if windll is None:
             raise RuntimeError("Windows only")
-        self._user32 = windll.user32
-        self._dxva2 = windll.dxva2
+        self._user32: Any = windll.user32
+        self._dxva2: Any = windll.dxva2
         self._monitors: list[dict[str, Any]] = []
         self._enum()
 
