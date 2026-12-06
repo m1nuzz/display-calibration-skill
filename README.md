@@ -6,13 +6,28 @@ settings and/or a GPU LUT, repeat until the target is met, then verify and repor
 
 Platform: **Windows 10/11 first**. Python 3.11+.
 
+## Project status
+
+| Milestone | What exists | Evidence |
+|---|---|---|
+| M1 Skeleton | Skill package, CLI, CI, docs | `skills-ref validate` passes; CI runs ruff, mypy, pytest on Windows and Ubuntu |
+| M2 Simulator | Virtual display/sensor, DDC latency, rollback, tests | Simulator tests pass; convergence and injected-fault rollback are covered |
+| M3 ArgyllCMS | Adapter and command builders | Unit tests only; **not yet tested on hardware** with a real instrument |
+| M4 DDC/CI | Win32 + ControlMyMonitor backends, safety layer | Fake-backend tests; **not yet tested on hardware** by this project |
+| M5 Camera | Folder-watch and OpenCV webcam capture, ROI, matrix fit | Synthetic-image tests; **not yet tested on hardware** |
+| M6 LUT/verify/report | ICC/vcgt helpers, verification metrics, reports | Simulator tests; Windows profile loading **not yet tested on hardware** |
+| M7 Docs | References and troubleshooting | In progress; needs real-hardware runs |
+
+"Not yet tested on hardware" means exactly that. Do not remove the label based on
+a one-off smoke test: a reproducible run with the documented commands is required.
+
 ## Features
 
 - Simulator with virtual display/sensor and a coordinate-descent optimizer.
 - ArgyllCMS adapter (Tier 2 reference sensor) — invoked as an external tool, not vendored.
 - DDC/CI safety layer: whitelist/blacklist of VCP codes, backup/restore, retries.
 - Win32 and ControlMyMonitor DDC/CI backends.
-- Camera capture pipeline (folder-watch), ROI measurement, flat-field, matrix fit.
+- Camera capture pipeline (folder-watch and OpenCV webcam, including iPhone-as-webcam via Camo), ROI measurement, flat-field, matrix fit.
 - Verification metrics (dE2000 and friends) and Markdown/JSON reports.
 - Agent Skill definition validated with `skills-ref`.
 
@@ -48,9 +63,12 @@ CLI entry point: `dcal --help`.
 ## Usage
 
 ```bash
-dcal sim            # run the simulator
-dcal argyll-detect  # detect ArgyllCMS tools
-dcal verify-sim     # verification metrics on simulated data
+dcal sim                          # run the simulator
+dcal sim --ddc-lag-ms 50 --settle-ms 60
+dcal argyll-detect                # detect ArgyllCMS tools
+dcal verify-sim                   # verification metrics on simulated data
+python skills/display-calibration/scripts/check_env.py
+python skills/display-calibration/scripts/calibrate_sim.py --help
 ```
 
 ## Testing
@@ -69,10 +87,21 @@ mypy src
 
 ## Limitations
 
-- v1 is SDR-only.
-- Real-hardware paths are partially verified; see README status notes.
+- v1 is SDR-only. HDR must be off; `dcal hdr-check` reports the current mode.
+- Hardware paths are **not yet tested on hardware** unless the status table says otherwise.
 - Laptop panels usually have no DDC/CI: software-only (LUT) mode.
 - No absolute accuracy claims for camera-only (Tier 0) runs.
+- Tier 1 cannot be better than the reference instrument used to fit its matrix.
+- A 1D LUT cannot fix gamut or primary errors; it only corrects per-channel tone response.
+- DDC/CI is slow and not universally implemented; a monitor may accept a write and
+  still ignore it. Every write must be read back.
+
+## What this cannot do
+
+- Turn a camera into a reference colorimeter. Tier 0 reports are relative only.
+- Guarantee identical results across GPU drivers, Windows versions or HDR modes.
+- Calibrate a display that exposes no usable controls and whose GPU LUT cannot be loaded.
+- Replace a hardware colorimeter for colour-critical work.
 
 ## License
 

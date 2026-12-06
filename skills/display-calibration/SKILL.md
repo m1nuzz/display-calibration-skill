@@ -68,6 +68,20 @@ Scripts are thin CLIs under `skills/display-calibration/scripts/` and the `dcal`
 point. Run `dcal --help` for commands. Scripts print JSON on stdout and use deterministic
 exit codes; they do not prompt unless `--interactive`.
 
+## Toolkit commands
+
+Run from the repository root after `pip install -e .`:
+
+```bash
+dcal sim --help
+dcal sim --ddc-lag-ms 50 --settle-ms 60
+dcal hdr-check
+dcal argyll-detect
+python skills/display-calibration/scripts/check_env.py
+```
+
+The simulator is the only end-to-end path that is tested without hardware.
+
 ## References
 
 - `references/pro-workflow.md`
